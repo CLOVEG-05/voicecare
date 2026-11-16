@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>声寻 · 家属守护端</title>
+<meta name="description" content="声寻 VoiceCare 家属端：每日陪伴简报、情绪趋势与紧急警报。">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .layout { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+
+  nav.side {
+    background: var(--site-surface); border-right: 2px solid var(--site-border);
+    padding: var(--sp); display: flex; flex-direction: column; gap: 6px;
+  }
+  @media (max-width: 860px) { nav.side { flex-direction: row; flex-wrap: wrap; border-right: none; border-bottom: 2px solid var(--site-border); padding: calc(var(--sp) * .5); } }
+  .side .brand { font-size: 24px; font-weight: 700; letter-spacing: 2px; margin-bottom: 18px; }
+  .side .brand small { display: block; font-size: 13px; color: var(--site-muted); font-weight: 400; letter-spacing: 1px; }
+  @media (max-width: 860px) { .side .brand { width: 100%; margin-bottom: 6px; } }
+  .nav-btn {
+    text-align: left; font-size: 17px; padding: 12px 16px; border: none; border-radius: calc(var(--site-radius) * .6);
+    background: transparent; color: var(--site-fg); font-weight: 600;
+    transition: background var(--motion);
+  }
+  .nav-btn:hover { background: var(--site-bg); }
+  .nav-btn.active { background: var(--site-accent); color: var(--site-on-accent); }
+  .nav-btn.disabled { color: var(--site-muted); opacity: .55; cursor: not-allowed; }
+  .nav-btn .soon { font-size: 12px; font-weight: 400; }
+  .side .back { margin-top: auto; font-size: 15px; text-decoration: none; }
+  @media (max-width: 860px) { .side .back { margin-top: 0; align-self: center; } }
+
+  main.content { padding: var(--sp); max-width: 1080px; }
+  .page-title { font-size: calc(30px * var(--site-type, 1)); margin-bottom: 4px; }
+  .page-sub { color: var(--site-muted); font-size: 16px; margin-bottom: var(--sp); }
+
+  .sample-badge {
+    display: inline-block; font-size: 13px; color: var(--warn);
+    border: 1.5px dashed var(--warn); border-radius: 999px; padding: 3px 12px; margin-left: 10px; vertical-align: middle;
+  }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: calc(var(--sp) * .6); margin-bottom: var(--sp); }
+  .card {
+    background: var(--site-surface); border: 2px solid var(--site-border);
+    border-radius: var(--site-radius); padding: calc(var(--sp) * .75);
+  }
+  .card h3 { font-size: 15px; color: var(--site-muted); font-weight: 600; margin-bottom: 8px; }
+  .card .big { font-size: calc(34px * var(--site-type, 1)); font-weight: 700; }
+  .card .note { font-size: 14px; color: var(--site-muted); margin-top: 6px; }
+  .mood-good { color: var(--ok); }
+
+  .panel { background: var(--site-surface); border: 2px solid var(--site-border); border-radius: var(--site-radius); padding: var(--sp); margin-bottom: var(--sp); }
+  .panel h2 { font-size: calc(22px * var(--site-type, 1)); margin-bottom: 14px; }
+
+  .alert-item { display: flex; gap: 14px; align-items: flex-start; padding: 14px; border-radius: calc(var(--site-radius) * .6); margin-bottom: 10px; border: 2px solid var(--site-border); }
+  .alert-item.urgent { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 7%, var(--site-surface)); }
+  .alert-dot { width: 12px; height: 12px; border-radius: 50%; margin-top: 7px; flex: none; background: var(--warn); }
+  .alert-item.urgent .alert-dot { background: var(--danger); animation: blink calc(1.2s * var(--site-motion,1)) ease-in-out infinite; }
+  @keyframes blink { 50% { opacity: .3; } }
+  .alert-body { flex: 1; }
+  .alert-body .quote { font-size: 17px; font-weight: 600; }
+  .alert-body .meta { font-size: 13px; color: var(--site-muted); margin-top: 3px; }
+  .ack-btn { border: 2px solid var(--site-border); background: var(--site-surface); border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: 600; color: var(--site-fg); flex: none; }
+  .alert-item.acked { opacity: .55; }
+  .alert-item.acked .alert-dot { animation: none; background: var(--site-muted); }
+
+  .brief-item { border-left: 4px solid var(--site-accent); padding: 6px 0 6px 18px; margin-bottom: 18px; }
+  .brief-item .date { font-size: 14px; color: var(--site-muted); font-weight: 700; }
+  .brief-item .warm { font-size: 17px; margin: 6px 0; }
+  .brief-item .tags { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tag { font-size: 13px; background: var(--site-bg); border: 1.5px solid var(--site-border); border-radius: 999px; padding: 3px 12px; color: var(--site-muted); }
+  .tag.health { color: var(--warn); border-color: var(--warn); }
+
+  .pair-code { font-size: calc(52px * var(--site-type, 1)); letter-spacing: 16px; font-weight: 700; font-family: "Courier New", monospace; color: var(--site-accent); text-align: center; padding: 12px 0; }
+  .pair-note { text-align: center; color: var(--site-muted); font-size: 15px; }
+  .center-btn { display: block; margin: 16px auto 0; border: none; background: var(--site-accent); color: var(--site-on-accent); font-size: 17px; font-weight: 700; padding: 12px 28px; border-radius: var(--site-radius); }
+
+  .feedback-form textarea {
+    width: 100%; min-height: 96px; font-size: 16px; font-family: inherit; color: var(--site-fg);
+    border: 2px solid var(--site-border); border-radius: calc(var(--site-radius) * .6); padding: 12px; background: var(--site-bg);
+  }
+  .feedback-form button { margin-top: 10px; border: none; background: var(--site-accent); color: var(--site-on-accent); font-size: 16px; font-weight: 700; padding: 10px 24px; border-radius: var(--site-radius); }
+  .feedback-msg { font-size: 14px; color: var(--ok); margin-top: 8px; min-height: 1.4em; }
+
+  section.view { display: none; }
+  section.view.active { display: block; }
+
+  .trend-svg { width: 100%; height: auto; }
+
+  .warm-banner {
+    display: flex; align-items: center; gap: var(--sp);
+    background: var(--site-surface); border: 2px solid var(--site-border);
+    border-radius: var(--site-radius); padding: calc(var(--sp) * .6) var(--sp);
+    margin-bottom: var(--sp); overflow: hidden;
+  }
+  .warm-banner img { width: 190px; height: auto; border-radius: calc(var(--site-radius) * .6); flex: none; }
+  .warm-banner p { font-size: 16px; color: var(--site-muted); }
+  .warm-banner p strong { color: var(--site-fg); font-size: 18px; display: block; margin-bottom: 4px; }
+  @media (max-width: 640px) { .warm-banner img { display: none; } }
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav class="side">
+    <div class="brand">声寻<small>家属守护端</small></div>
+    <button class="nav-btn active" data-view="today">今日</button>
+    <button class="nav-btn" data-view="briefs">陪伴简报</button>
+    <button class="nav-btn" data-view="alerts">警报中心</button>
+    <button class="nav-btn" data-view="feedback">试用反馈</button>
+    <button class="nav-btn" data-view="settings">家庭设置</button>
+    <button class="nav-btn disabled" disabled>声音工坊 <span class="soon">即将上线</span></button>
+    <a class="back" href="index.html">← 回到长辈端</a>
+  </nav>
+
+  <main class="content">
+    <!-- 今日 -->
+    <section class="view active" id="view-today">
+      <h1 class="page-title">今天，妈妈挺好的<span class="sample-badge">示例数据 · 后端接入中</span></h1>
+      <p class="page-sub">2026年11月16日 · 陪伴 25 分钟 · 心情不错</p>
+      <div class="warm-banner">
+        <img src="assets/warm.webp" alt="长辈坐在窗边，对着陪伴电台开心地说话，家人仿佛就在身边">
+        <p><strong>您不在身边的时候，声寻替您听着。</strong>每一次唠叨、每一句重复的问题，都被温柔接住；重要的事，第一时间告诉您。</p>
+      </div>
+      <div class="cards">
+        <div class="card"><h3>今日陪伴</h3><div class="big">25 分钟</div><div class="note">聊了 3 段往事，笑了 4 次</div></div>
+        <div class="card"><h3>心情</h3><div class="big mood-good">不错 ☀</div><div class="note">比昨天开朗一些</div></div>
+        <div class="card"><h3>待关注</h3><div class="big" style="color:var(--warn)">1 条</div><div class="note">提到膝盖有些酸痛</div></div>
+      </div>
+      <div class="panel">
+        <h2>今日简报</h2>
+        <p style="font-size:17px">今天母亲心情不错，聊了 25 分钟，提到了想吃红烧鱼，膝盖有些酸痛，已提醒她注意保暖。她反复问起您小时候的事，听起来很想念您。</p>
+      </div>
+      <div class="panel">
+        <h2>近 7 天心情趋势</h2>
+        <svg class="trend-svg" viewBox="0 0 560 160" role="img" aria-label="近7天心情趋势折线图">
+          <line x1="30" y1="130" x2="540" y2="130" stroke="var(--site-border)" stroke-width="2"/>
+          <polyline points="40,95 120,80 200,105 280,70 360,60 440,75 520,45" fill="none" stroke="var(--site-accent)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <g fill="var(--site-accent)">
+            <circle cx="40" cy="95" r="6"/><circle cx="120" cy="80" r="6"/><circle cx="200" cy="105" r="6"/><circle cx="280" cy="70" r="6"/><circle cx="360" cy="60" r="6"/><circle cx="440" cy="75" r="6"/><circle cx="520" cy="45" r="7"/>
+          </g>
+          <g fill="var(--site-muted)" font-size="13" text-anchor="middle">
+            <text x="40" y="152">周一</text><text x="120" y="152">周二</text><text x="200" y="152">周三</text><text x="280" y="152">周四</text><text x="360" y="152">周五</text><text x="440" y="152">周六</text><text x="520" y="152">今天</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 简报 -->
+    <section class="view" id="view-briefs">
+      <h1 class="page-title">陪伴简报<span class="sample-badge">示例数据</span></h1>
+      <p class="page-sub">每次聊天结束后，小暖会为您整理一份温暖的日报。</p>
+      <div class="panel">
+        <div class="brief-item">
+          <div class="date">11月16日 · 25 分钟 · 心情不错</div>
+          <p class="warm">聊了年轻时在乡下的日子，提到想吃红烧鱼；膝盖有些酸痛，已提醒保暖。</p>
+          <div class="tags"><span class="tag">往事</span><span class="tag">饮食</span><span class="tag health">膝盖酸痛</span></div>
+        </div>
+        <div class="brief-item">
+          <div class="date">11月15日 · 18 分钟 · 平静</div>
+          <p class="warm">问了三次今天星期几，聊了楼下的猫。情绪平稳，就是有点想孩子。</p>
+          <div class="tags"><span class="tag">日常</span><span class="tag">思念家人</span></div>
+        </div>
+        <div class="brief-item">
+          <div class="date">11月14日 · 32 分钟 · 开心</div>
+          <p class="warm">哼了一段《茉莉花》，说年轻时宣传队的事，笑得很多。建议有空陪她听听老歌。</p>
+          <div class="tags"><span class="tag">老歌</span><span class="tag">往事</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 警报 -->
+    <section class="view" id="view-alerts">
+      <h1 class="page-title">警报中心<span class="sample-badge">示例数据</span></h1>
+      <p class="page-sub">对话中出现身体不适或求助信号时，这里会第一时间亮起红灯。</p>
+      <div class="panel">
+        <div class="alert-item urgent" id="demoAlert">
+          <span class="alert-dot"></span>
+          <div class="alert-body">
+            <div class="quote">“我这胸口有点闷，腿也使不上劲。”</div>
+            <div class="meta">今天 14:32 · 紧急 · 小暖已安抚并建议联系家人</div>
+          </div>
+          <button class="ack-btn" data-ack>已联系家人</button>
+        </div>
+        <div class="alert-item">
+          <span class="alert-dot"></span>
+          <div class="alert-body">
+            <div class="quote">连续两天提到膝盖酸痛</div>
+            <div class="meta">11月15日 · 关注 · 建议近期陪同就医检查</div>
+          </div>
+          <button class="ack-btn" data-ack>知道了</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 反馈 -->
+    <section class="view" id="view-feedback">
+      <h1 class="page-title">试用反馈</h1>
+      <p class="page-sub">您和长辈的每一条真实感受，都会让声寻变得更好。</p>
+      <div class="panel feedback-form">
+        <textarea id="feedbackText" placeholder="比如：按钮很好找，就是字还想再大一点…"></textarea>
+        <button id="feedbackBtn">提交反馈</button>
+        <p class="feedback-msg" id="feedbackMsg"></p>
+      </div>
+    </section>
+
+    <!-- 设置 -->
+    <section class="view" id="view-settings">
+      <h1 class="page-title">家庭设置</h1>
+      <p class="page-sub">把配对码告诉长辈（或帮他在长辈端输入），一次绑定，长期守护。</p>
+      <div class="panel">
+        <h2 style="text-align:center">长辈端配对码</h2>
+        <div class="pair-code" id="pairCode">482913</div>
+        <p class="pair-note">10 分钟内有效 · 仅限使用一次<span class="sample-badge">示例</span></p>
+        <button class="center-btn" id="newCodeBtn">生成新配对码</button>
+      </div>
+      <div class="panel">
+        <h2>隐私说明</h2>
+        <p style="font-size:15px;color:var(--site-muted)">对话记录与简报仅本家庭可见，不对外公开。AI 陪伴不替代医疗诊断；紧急情况请直接拨打 120 或联系家人。当前演示版警报为站内通知，正式版可接入短信与电话提醒。</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="family.js"></script>
+</body>
+</html>

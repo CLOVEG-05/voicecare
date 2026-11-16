@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>声寻 · 陪伴电台</title>
+<meta name="description" content="声寻 VoiceCare：给长辈一个随时能说话的陪伴电台，给子女一份安心的每日简报。">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { display: flex; flex-direction: column; min-height: 100vh; }
+
+  .top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: calc(var(--sp) * 0.75) var(--sp);
+  }
+  .brand { font-size: calc(26px * var(--site-type, 1)); font-weight: 700; letter-spacing: 2px; }
+  .brand small { display: block; font-size: calc(15px * var(--site-type, 1)); font-weight: 400; color: var(--site-muted); letter-spacing: 1px; }
+  .gear {
+    width: 56px; height: 56px; border-radius: 50%;
+    border: 2px solid var(--site-border); background: var(--site-surface);
+    color: var(--site-muted); font-size: 26px; line-height: 1;
+    transition: transform var(--motion);
+  }
+  .gear:active { transform: scale(0.92); }
+
+  main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--sp) * 0.9); padding: 0 var(--sp); text-align: center; }
+
+  .status { font-size: calc(30px * var(--site-type, 1)); font-weight: 600; min-height: 1.6em; }
+
+  .talk-wrap { position: relative; width: 240px; height: 240px; display: grid; place-items: center; }
+  .halo {
+    position: absolute; inset: 0; border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--site-accent) 22%, transparent) 0%, transparent 70%);
+    animation: breathe calc(3.2s * var(--site-motion, 1)) ease-in-out infinite;
+  }
+  @keyframes breathe { 0%,100% { transform: scale(0.92); opacity: .6; } 50% { transform: scale(1.08); opacity: 1; } }
+
+  .talk-btn {
+    position: relative; width: 208px; height: 208px; border-radius: 50%;
+    border: none; background: var(--site-accent); color: var(--site-on-accent);
+    box-shadow: 0 12px 32px color-mix(in srgb, var(--site-accent) 38%, transparent);
+    display: grid; place-items: center;
+    transition: transform var(--motion), background var(--motion);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .talk-btn:active { transform: scale(0.95); }
+  .talk-btn svg { width: 84px; height: 84px; }
+  .talk-btn.listening { background: var(--ok); }
+  .talk-btn.thinking { background: var(--warn); }
+  .talk-btn.speaking { background: var(--site-accent); }
+
+  .ripple { position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--ok); opacity: 0; pointer-events: none; }
+  .listening ~ .ripple, .talk-btn.listening + .ripple { animation: ripple calc(1.6s * var(--site-motion, 1)) ease-out infinite; }
+  @keyframes ripple { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(1.45); opacity: 0; } }
+
+  .hint { font-size: calc(22px * var(--site-type, 1)); color: var(--site-muted); }
+
+  .caption {
+    max-width: 640px; width: 100%;
+    background: var(--site-surface); border: 2px solid var(--site-border);
+    border-radius: var(--site-radius);
+    padding: calc(var(--sp) * 0.75);
+    font-size: calc(30px * var(--site-type, 1)); line-height: 1.7;
+    text-align: left;
+  }
+  .caption .who { display: block; font-size: calc(18px * var(--site-type, 1)); color: var(--site-accent); font-weight: 700; margin-bottom: 4px; }
+
+  .text-fallback { display: flex; gap: 12px; width: 100%; max-width: 640px; }
+  .text-fallback input {
+    flex: 1; font-size: calc(26px * var(--site-type, 1)); padding: 14px 18px;
+    border: 2px solid var(--site-border); border-radius: var(--site-radius);
+    background: var(--site-surface); color: var(--site-fg); font-family: inherit;
+  }
+  .text-fallback button {
+    font-size: calc(24px * var(--site-type, 1)); padding: 14px 26px; border: none;
+    border-radius: var(--site-radius); background: var(--site-accent); color: var(--site-on-accent); font-weight: 700;
+  }
+
+  footer { padding: calc(var(--sp) * 0.6) var(--sp); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .demo-badge {
+    font-size: 15px; color: var(--site-muted);
+    border: 1.5px dashed var(--site-border); border-radius: 999px; padding: 6px 14px;
+    background: var(--site-surface);
+  }
+  .family-link { font-size: calc(19px * var(--site-type, 1)); text-decoration: none; font-weight: 600; }
+
+  dialog {
+    border: none; border-radius: var(--site-radius); background: var(--site-surface);
+    color: var(--site-fg); padding: var(--sp); width: min(92vw, 460px);
+    box-shadow: 0 24px 64px rgba(61,46,34,.25);
+  }
+  dialog::backdrop { background: rgba(61,46,34,.45); }
+  dialog h2 { font-size: calc(26px * var(--site-type, 1)); margin-bottom: 12px; }
+  dialog p { font-size: calc(19px * var(--site-type, 1)); color: var(--site-muted); margin-bottom: 16px; }
+  .pair-input {
+    width: 100%; font-size: calc(38px * var(--site-type, 1)); letter-spacing: 12px; text-align: center;
+    padding: 12px; border: 2px solid var(--site-border); border-radius: var(--site-radius);
+    background: var(--site-bg); color: var(--site-fg); font-family: inherit;
+  }
+  .dialog-actions { display: flex; gap: 12px; margin-top: 18px; }
+  .dialog-actions button {
+    flex: 1; font-size: calc(22px * var(--site-type, 1)); padding: 14px; border-radius: var(--site-radius); font-weight: 700;
+  }
+  .btn-primary { border: none; background: var(--site-accent); color: var(--site-on-accent); }
+  .btn-ghost { border: 2px solid var(--site-border); background: transparent; color: var(--site-fg); }
+  .voice-option { margin-top: 18px; padding: 14px; border: 2px dashed var(--site-border); border-radius: var(--site-radius); color: var(--site-muted); font-size: calc(18px * var(--site-type, 1)); }
+  .join-msg { margin-top: 12px; font-size: calc(19px * var(--site-type, 1)); min-height: 1.5em; }
+</style>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">声寻<small>陪伴电台 · 一直有人在听</small></div>
+    <button class="gear" id="gearBtn" aria-label="家人设置">⚙</button>
+  </header>
+
+  <main>
+    <p class="status" id="status" aria-live="polite">想聊聊天，就点一下</p>
+    <div class="talk-wrap">
+      <span class="halo" aria-hidden="true"></span>
+      <button class="talk-btn" id="talkBtn" aria-label="点一下开始说话">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="2.5" width="6" height="11" rx="3"/>
+          <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/>
+          <path d="M12 18v3.5"/>
+        </svg>
+      </button>
+      <span class="ripple" aria-hidden="true"></span>
+    </div>
+    <p class="hint" id="hint">点一下，开口说话就行</p>
+
+    <section class="caption" id="caption" hidden>
+      <span class="who">小暖</span>
+      <span id="captionText"></span>
+    </section>
+
+    <form class="text-fallback" id="textFallback" hidden>
+      <input type="text" id="textInput" placeholder="也可以打字告诉我…" aria-label="打字输入想说的话">
+      <button type="submit">发送</button>
+    </form>
+  </main>
+
+  <footer>
+    <span class="demo-badge" id="modeBadge">本地演示模式 · 云端陪伴接入中</span>
+    <a class="family-link" href="family.html">我是家属 →</a>
+  </footer>
+
+  <dialog id="settings">
+    <h2>家人设置</h2>
+    <p>让家人在"家属端"生成 6 位配对码，在这里输入一次，就能把您的陪伴电台和家人的手机连在一起。</p>
+    <input class="pair-input" id="pairInput" inputmode="numeric" maxlength="6" placeholder="······" aria-label="6 位配对码">
+    <p class="join-msg" id="joinMsg"></p>
+    <div class="voice-option">声音：温暖小暖（默认）<br>家人的声音 · 即将上线</div>
+    <div class="dialog-actions">
+      <button class="btn-ghost" id="closeSettings">关闭</button>
+      <button class="btn-primary" id="joinBtn">连接家人</button>
+    </div>
+  </dialog>
+
+<script src="elder.js"></script>
+</body>
+</html>
