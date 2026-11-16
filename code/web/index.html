@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="声寻 VoiceCare 长辈端：床头语音陪伴，按一下就能说话，不舒服时家人会收到提醒。" />
+  <title>声寻 · 小暖陪着您</title>
+  <link rel="icon" href="/assets/favicon.png" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/elder.css" />
+</head>
+<body class="elder-body">
+  <a class="skip-link" href="#talkBtn">跳到说话按钮</a>
+
+  <!-- 首次使用：配对绑定 -->
+  <section id="pairGate" class="gate" hidden aria-labelledby="pairTitle">
+    <div class="gate-card">
+      <img src="/assets/warm.webp" alt="" class="gate-img" />
+      <h1 id="pairTitle">声寻 · 小暖</h1>
+      <p class="gate-sub">放在床头的陪伴助手。请家人在手机上生成一个 6 位配对码，填到这里就连上了。</p>
+      <label class="field-label" for="pairInput">配对码</label>
+      <input id="pairInput" class="pair-input" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="6 位数字" aria-describedby="joinMsg" />
+      <button id="joinBtn" class="btn btn-primary btn-big">连上家人</button>
+      <p id="joinMsg" class="gate-msg" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- 主界面 -->
+  <main id="main" class="elder-main" hidden>
+    <header class="elder-top">
+      <span id="modeBadge" class="badge">床头陪伴</span>
+      <button id="gearBtn" class="icon-btn" aria-label="家人设置">⚙</button>
+    </header>
+
+    <p id="status" class="status" role="status" aria-live="polite">想聊聊天，就点一下</p>
+    <p id="hint" class="hint">点一下，开口说话就行</p>
+
+    <button id="talkBtn" class="talk-btn" aria-label="点一下开始说话">
+      <span class="talk-ring" aria-hidden="true"></span>
+      <span class="talk-label" aria-hidden="true">说话</span>
+    </button>
+
+    <section id="caption" class="caption" hidden aria-live="polite">
+      <span class="who">小暖</span>
+      <p id="captionText"></p>
+    </section>
+
+    <form id="textFallback" class="fallback" hidden>
+      <label class="field-label" for="textInput">打字也行，小暖一样认真听</label>
+      <div class="fallback-row">
+        <input id="textInput" type="text" maxlength="500" autocomplete="off" placeholder="把想说的写在这里" />
+        <button type="submit" class="btn btn-primary">发送</button>
+      </div>
+    </form>
+
+    <!-- 家人提醒回执 / 留言 -->
+    <section id="familyFeed" class="family-feed" aria-live="polite"></section>
+
+    <a id="sosBtn" class="sos" href="tel:120" aria-label="紧急情况，拨打 120">紧急 · 打 120</a>
+  </main>
+
+  <!-- 设置 -->
+  <dialog id="settings" class="settings" aria-labelledby="setTitle">
+    <h2 id="setTitle">家人设置</h2>
+    <div class="set-block">
+      <button id="rePairBtn" class="btn btn-ghost">重新配对</button>
+      <button id="logBtn" class="btn btn-ghost">谁看过我的记录</button>
+      <button id="feelBtn" class="btn btn-ghost">这周感觉怎么样</button>
+    </div>
+    <div id="logPanel" class="set-panel" hidden></div>
+    <div id="feelPanel" class="set-panel" hidden>
+      <p>这周和小暖聊天，您觉得：</p>
+      <div class="feel-row">
+        <button id="feelUp" class="btn btn-ghost">挺好 👍</button>
+        <button id="feelDown" class="btn btn-ghost">一般 👎</button>
+      </div>
+      <p id="feelMsg" class="gate-msg" role="status"></p>
+    </div>
+    <button id="closeSettings" class="btn btn-primary btn-big">关闭</button>
+  </dialog>
+
+  <script type="module" src="/elder.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+/* 声寻 VoiceCare — 设计变量（Nudge 可调） */
+:root {
+  --site-bg: #FBF4E8;
+  --site-fg: #3D2E22;
+  --site-accent: #D96C3F;
+  --site-on-accent: #FFF9F0;
+  --site-surface: #FFFDF8;
+  --site-muted: #8A776A;
+  --site-border: #EADFCB;
+  --site-font: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --site-radius: 24px;
+  --site-space: 1;
+  --site-type: 1;
+  --site-motion: 1;
+
+  --danger: #D64541;
+  --ok: #4C8C5C;
+  --warn: #C98A2D;
+  --sp: calc(24px * var(--site-space, 1));
+  --motion: calc(180ms * var(--site-motion, 1));
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* hidden 必须压过组件的 display 声明，否则隐藏门/主界面会同时显示。 */
+[hidden] { display: none !important; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  font-family: var(--site-font);
+  background: var(--site-bg);
+  color: var(--site-fg);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+button { font-family: inherit; cursor: pointer; }
+
+a { color: var(--site-accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

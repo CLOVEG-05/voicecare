@@ -1,0 +1,1 @@
+{"version":1,"name":"声寻 VoiceCare","design":{"version":1,"pages":[{"id":"elder","path":"/","title":"长辈端"},{"id":"family","path":"/family.html","title":"家属端"}],"capabilities":["appearance","radius","spacing","typography","motion"]}}

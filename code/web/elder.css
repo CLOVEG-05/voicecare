@@ -1,0 +1,77 @@
+/* 声寻长辈端：大按钮、高对比、慢节奏。变量受 Nudge 调节。 */
+.elder-body { display: flex; flex-direction: column; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--site-accent); color: var(--site-on-accent); padding: 12px 18px; border-radius: 0 0 var(--site-radius) 0; z-index: 50; }
+.skip-link:focus { left: 0; }
+
+/* 配对门 */
+.gate { flex: 1; display: flex; align-items: center; justify-content: center; padding: var(--sp); }
+.gate-card { width: min(560px, 100%); background: var(--site-surface); border: 1px solid var(--site-border); border-radius: var(--site-radius); padding: calc(var(--sp) * 1.5); text-align: center; box-shadow: 0 12px 40px rgba(61,46,34,.08); }
+.gate-img { width: 120px; height: 120px; object-fit: cover; border-radius: 50%; margin-bottom: var(--sp); }
+.gate-card h1 { font-size: calc(34px * var(--site-type, 1)); margin-bottom: 12px; }
+.gate-sub { color: var(--site-muted); font-size: calc(18px * var(--site-type, 1)); margin-bottom: var(--sp); }
+.field-label { display: block; text-align: left; font-size: calc(16px * var(--site-type, 1)); color: var(--site-muted); margin-bottom: 8px; }
+.pair-input { width: 100%; font-size: calc(30px * var(--site-type, 1)); letter-spacing: .3em; text-align: center; padding: 16px; border: 2px solid var(--site-border); border-radius: var(--site-radius); background: var(--site-bg); color: var(--site-fg); margin-bottom: var(--sp); }
+.pair-input:focus { outline: 3px solid var(--site-accent); outline-offset: 2px; }
+.gate-msg { min-height: 1.6em; margin-top: 12px; font-size: calc(17px * var(--site-type, 1)); }
+.gate-msg.ok { color: var(--ok); }
+.gate-msg.err { color: var(--danger); }
+
+/* 主界面 */
+.elder-main { flex: 1; display: flex; flex-direction: column; align-items: center; padding: var(--sp); gap: calc(var(--sp) * .6); max-width: 720px; margin: 0 auto; width: 100%; }
+.elder-top { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+.badge { background: var(--site-surface); border: 1px solid var(--site-border); color: var(--site-muted); padding: 8px 16px; border-radius: 999px; font-size: calc(15px * var(--site-type, 1)); }
+.icon-btn { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--site-border); background: var(--site-surface); font-size: 24px; color: var(--site-fg); }
+.icon-btn:focus-visible, .btn:focus-visible, .talk-btn:focus-visible { outline: 3px solid var(--site-accent); outline-offset: 3px; }
+.status { font-size: calc(28px * var(--site-type, 1)); font-weight: 600; text-align: center; margin-top: var(--sp); }
+.hint { font-size: calc(18px * var(--site-type, 1)); color: var(--site-muted); text-align: center; }
+
+/* 说话大按钮 */
+.talk-btn { position: relative; width: min(240px, 60vw); height: min(240px, 60vw); border-radius: 50%; border: none; background: var(--site-accent); color: var(--site-on-accent); font-size: calc(34px * var(--site-type, 1)); font-weight: 700; margin: var(--sp) 0; box-shadow: 0 16px 40px rgba(217,108,63,.3); transition: transform var(--motion), background var(--motion); }
+.talk-btn:active { transform: scale(.96); }
+.talk-ring { position: absolute; inset: -14px; border-radius: 50%; border: 3px solid var(--site-accent); opacity: 0; }
+.talk-btn.listening { background: var(--ok); }
+.talk-btn.listening .talk-ring { opacity: .6; animation: pulse calc(1.4s * var(--site-motion, 1)) infinite; }
+.talk-btn.thinking { background: var(--warn); }
+.talk-btn.speaking { background: var(--site-accent); }
+.talk-btn.speaking .talk-ring { opacity: .4; animation: pulse calc(1s * var(--site-motion, 1)) infinite; }
+@keyframes pulse { 0% { transform: scale(1); opacity: .6; } 100% { transform: scale(1.18); opacity: 0; } }
+
+/* 字幕 */
+.caption { width: 100%; background: var(--site-surface); border: 1px solid var(--site-border); border-radius: var(--site-radius); padding: var(--sp); }
+.caption .who { display: inline-block; font-size: calc(15px * var(--site-type, 1)); color: var(--site-accent); font-weight: 600; margin-bottom: 8px; }
+.caption p { font-size: calc(22px * var(--site-type, 1)); line-height: 1.7; }
+
+/* 打字兜底 */
+.fallback { width: 100%; }
+.fallback-row { display: flex; gap: 12px; }
+.fallback-row input { flex: 1; font-size: calc(20px * var(--site-type, 1)); padding: 14px 16px; border: 2px solid var(--site-border); border-radius: var(--site-radius); background: var(--site-surface); color: var(--site-fg); }
+
+/* 家人回执 / 留言 */
+.family-feed { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+.feed-card { background: var(--site-surface); border: 1px solid var(--site-border); border-left: 5px solid var(--ok); border-radius: var(--site-radius); padding: 16px var(--sp); }
+.feed-alert { border-left-color: var(--site-accent); }
+.feed-text { font-size: calc(19px * var(--site-type, 1)); margin-bottom: 8px; }
+
+/* 紧急按钮：手动，绝不自动拨号 */
+.sos { display: block; width: 100%; text-align: center; text-decoration: none; background: var(--danger); color: #fff; font-size: calc(22px * var(--site-type, 1)); font-weight: 700; padding: 18px; border-radius: var(--site-radius); margin-top: auto; }
+
+/* 通用按钮 */
+.btn { border: none; border-radius: var(--site-radius); padding: 14px 22px; font-size: calc(18px * var(--site-type, 1)); font-weight: 600; transition: filter var(--motion); }
+.btn:hover { filter: brightness(1.05); }
+.btn-primary { background: var(--site-accent); color: var(--site-on-accent); }
+.btn-ghost { background: var(--site-bg); color: var(--site-fg); border: 1px solid var(--site-border); }
+.btn-big { width: 100%; padding: 18px; font-size: calc(20px * var(--site-type, 1)); }
+
+/* 设置弹窗 */
+.settings { border: none; border-radius: var(--site-radius); padding: calc(var(--sp) * 1.2); width: min(520px, 92vw); background: var(--site-surface); color: var(--site-fg); }
+.settings::backdrop { background: rgba(61,46,34,.4); }
+.settings h2 { font-size: calc(24px * var(--site-type, 1)); margin-bottom: var(--sp); }
+.set-block { display: flex; flex-direction: column; gap: 12px; margin-bottom: var(--sp); }
+.set-panel { background: var(--site-bg); border-radius: var(--site-radius); padding: 16px; margin-bottom: var(--sp); }
+.log-line { font-size: calc(16px * var(--site-type, 1)); color: var(--site-muted); padding: 4px 0; }
+.feel-row { display: flex; gap: 12px; margin: 12px 0; }
+
+@media (max-width: 480px) {
+  .status { font-size: calc(24px * var(--site-type, 1)); }
+  .talk-btn { width: 56vw; height: 56vw; }
+}

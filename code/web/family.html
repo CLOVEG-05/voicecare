@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="声寻 VoiceCare 家属端：收到长辈原话提醒，确认处理，看陪伴简报，留言。" />
+  <title>声寻 · 家属端</title>
+  <link rel="icon" href="/assets/favicon.png" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/family.css" />
+</head>
+<body class="family-body">
+  <!-- 首次：创建家庭 -->
+  <section id="createGate" class="gate" hidden aria-labelledby="createTitle">
+    <div class="gate-card">
+      <h1 id="createTitle">声寻 · 家属端</h1>
+      <p class="gate-sub">先建一个家庭，再把床头设备和您连起来。长辈的原话提醒会发到这里。</p>
+      <label class="field-label" for="famName">家庭名称</label>
+      <input id="famName" type="text" maxlength="40" placeholder="例如：爸妈家" />
+      <label class="field-label" for="memName">您的称呼</label>
+      <input id="memName" type="text" maxlength="20" placeholder="例如：大女儿" />
+      <button id="createBtn" class="btn btn-primary btn-big">创建家庭</button>
+      <p id="createMsg" class="gate-msg" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <main id="main" class="family-main" hidden>
+    <header class="fam-top">
+      <div>
+        <h1 id="famTitle">家属端</h1>
+        <p id="statusLine" class="status-line" role="status" aria-live="polite">加载中…</p>
+      </div>
+      <div class="top-actions">
+        <button id="simpleBtn" class="btn btn-ghost" aria-pressed="false">极简模式</button>
+        <button id="menuBtn" class="icon-btn" aria-label="更多设置">⚙</button>
+      </div>
+    </header>
+
+    <!-- 提醒 -->
+    <section class="panel" aria-labelledby="alertsH">
+      <h2 id="alertsH">提醒</h2>
+      <div id="alerts" class="list"></div>
+    </section>
+
+    <!-- 待办 -->
+    <section class="panel" aria-labelledby="tasksH">
+      <h2 id="tasksH">长辈的小需求</h2>
+      <div id="tasks" class="list"></div>
+    </section>
+
+    <!-- 留言 -->
+    <section class="panel" aria-labelledby="msgH">
+      <h2 id="msgH">给长辈留句话</h2>
+      <div class="record-row">
+        <button id="recordBtn" class="btn btn-primary">🎙 按住说话</button>
+        <span id="recordMsg" class="muted" role="status"></span>
+      </div>
+    </section>
+
+    <!-- 简报（极简模式隐藏） -->
+    <section id="briefPanel" class="panel" aria-labelledby="briefH">
+      <h2 id="briefH">今日陪伴简报</h2>
+      <p id="briefSummary" class="brief-summary"></p>
+      <div id="briefQuotes" class="quotes"></div>
+    </section>
+
+    <!-- 联系人（极简模式隐藏） -->
+    <section id="contactsPanel" class="panel" aria-labelledby="contactsH">
+      <h2 id="contactsH">提醒顺序</h2>
+      <p class="muted">没确认时，按这个顺序依次叫下一个人。</p>
+      <div id="contacts" class="list"></div>
+      <button id="saveOrderBtn" class="btn btn-ghost">保存顺序</button>
+    </section>
+  </main>
+
+  <!-- 设置菜单 -->
+  <dialog id="menu" class="settings" aria-labelledby="menuTitle">
+    <h2 id="menuTitle">设置</h2>
+    <div class="set-block">
+      <button id="pairBtn" class="btn btn-ghost">生成床头配对码</button>
+      <button id="exportBtn" class="btn btn-ghost">导出记录</button>
+      <button id="feedbackBtn" class="btn btn-ghost">意见反馈</button>
+      <button id="logoutBtn" class="btn btn-ghost">退出登录</button>
+      <button id="deleteBtn" class="btn btn-danger">注销并清空数据</button>
+    </div>
+    <button id="closeMenu" class="btn btn-primary btn-big">关闭</button>
+  </dialog>
+
+  <!-- 配对码 -->
+  <dialog id="pairDialog" class="settings" aria-labelledby="pairTitle">
+    <h2 id="pairTitle">床头配对码</h2>
+    <p class="muted">在长辈床头设备的「家人设置 → 重新配对」里填入这个码。10 分钟内有效。</p>
+    <p id="pairCode" class="pair-code">——————</p>
+    <p id="pairTimer" class="muted"></p>
+    <button id="closePair" class="btn btn-primary btn-big">关闭</button>
+  </dialog>
+
+  <!-- 反馈 -->
+  <dialog id="feedbackDialog" class="settings" aria-labelledby="fbTitle">
+    <h2 id="fbTitle">意见反馈</h2>
+    <label class="field-label" for="fbText">想对我们说的</label>
+    <textarea id="fbText" maxlength="500" rows="4"></textarea>
+    <button id="fbSend" class="btn btn-primary btn-big">提交</button>
+    <p id="fbMsg" class="gate-msg" role="status"></p>
+    <button id="closeFb" class="btn btn-ghost btn-big">关闭</button>
+  </dialog>
+
+  <!-- 注销确认 -->
+  <dialog id="deleteDialog" class="settings" aria-labelledby="delTitle">
+    <h2 id="delTitle">确认注销？</h2>
+    <p class="muted">这会清空本家庭的提醒、待办、简报和留言记录，且无法恢复。床头设备也会断开。</p>
+    <div class="feel-row">
+      <button id="delConfirm" class="btn btn-danger">确认清空</button>
+      <button id="delCancel" class="btn btn-ghost">取消</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="/family.js"></script>
+</body>
+</html>
