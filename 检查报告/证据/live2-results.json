@@ -1,0 +1,72 @@
+[
+  {
+    "id": "H1",
+    "name": "单条提醒处理后老人播报",
+    "expect": "应为「大女儿说已经安排好了。」",
+    "actual": "确认后=\"大女儿说她马上过来。\" 处理后=\"null\" alert_id=null",
+    "status": "未通过"
+  },
+  {
+    "id": "H2",
+    "name": "家属标记误报后老人端",
+    "expect": "应有明确播报（不静默）",
+    "actual": "alert_speech=\"null\" alert_id=null",
+    "status": "未通过"
+  },
+  {
+    "id": "H3",
+    "name": "同家庭第二位长辈是否看到第一位的紧急提醒",
+    "expect": "应按设备/成员隔离，不该串",
+    "actual": "长辈B alert_speech=\"我正在叫大女儿。\" alert_id=f425af3f-bc5c-44ef-9d3e-680bd76841f3（A的=f425af3f-bc5c-44ef-9d3e-680bd76841f3）",
+    "status": "未通过"
+  },
+  {
+    "id": "H4",
+    "name": "提醒顺序保存后刷新仍在",
+    "expect": "顺序按提交持久化",
+    "actual": "提交=1人 读回=true",
+    "status": "已通过"
+  },
+  {
+    "id": "H5",
+    "name": "极简模式刷新后仍生效",
+    "expect": "simple_mode=true 持久",
+    "actual": "true",
+    "status": "已通过"
+  },
+  {
+    "id": "H6",
+    "name": "改private后简报排除 + forget真删除",
+    "expect": "简报不含该句；导出中该条消失",
+    "actual": "简报仍含=false 删除后导出含=false",
+    "status": "已通过"
+  },
+  {
+    "id": "H7",
+    "name": "非法/已删 message_id",
+    "expect": "400 / 404",
+    "actual": "400/200",
+    "status": "已通过"
+  },
+  {
+    "id": "H8",
+    "name": "退出后重新登录能否找回家庭",
+    "expect": "应有账号/恢复机制",
+    "actual": "无登录体系：token 只存 localStorage，clearSession 后无法找回（数据仍在库但无入口）；同 token 重取 tasks=1",
+    "status": "未验证"
+  },
+  {
+    "id": "H9",
+    "name": "模拟后端不可达",
+    "expect": "前端须明确提示",
+    "actual": "端口4999=unreachable；前端文案见 UI 层检查",
+    "status": "未验证"
+  },
+  {
+    "id": "H10",
+    "name": "两端反馈提交",
+    "expect": "200；落库需存储层确认",
+    "actual": "家属=200 老人=200；export 不含 feedback 表 → 前端无法自查",
+    "status": "未验证"
+  }
+]

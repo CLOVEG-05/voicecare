@@ -4,6 +4,7 @@ export type BackendErrorCtor = new (code: string, status: number) => Error;
 export interface AlertRow {
   id: string;
   family_id: string;
+  elder_member_id: string | null;
   level: string;
   quote: string;
   status: string;
@@ -12,6 +13,7 @@ export interface AlertRow {
   escalation_step: number;
   next_escalation_at: string | null;
   escalated_to: string | null;
+  elder_acked_key: string | null;
   sent_at: string | null;
   delivered_at: string | null;
   viewed_at: string | null;

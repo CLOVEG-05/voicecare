@@ -1,0 +1,13 @@
+{
+  "name": "voicecare",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.6"
+  },
+  "description": "声寻 VoiceCare — 床头语音应答与家属提醒闭环（本地测试与预览）",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "dev": "node dev/server.mjs"
+  }
+}

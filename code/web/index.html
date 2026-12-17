@@ -8,6 +8,7 @@
   <link rel="icon" href="/assets/favicon.png" />
   <link rel="stylesheet" href="/styles.css" />
   <link rel="stylesheet" href="/elder.css" />
+<link rel="stylesheet" href="/site.design.css">
 </head>
 <body class="elder-body">
   <a class="skip-link" href="#talkBtn">跳到说话按钮</a>
@@ -29,13 +30,13 @@
   <main id="main" class="elder-main" hidden>
     <header class="elder-top">
       <span id="modeBadge" class="badge">床头陪伴</span>
-      <button id="gearBtn" class="icon-btn" aria-label="家人设置">⚙</button>
+      <button id="gearBtn" class="icon-btn" aria-label="家人设置"><span aria-hidden="true">⚙</span> 设置</button>
     </header>
 
     <p id="status" class="status" role="status" aria-live="polite">想聊聊天，就点一下</p>
-    <p id="hint" class="hint">点一下，开口说话就行</p>
+    <p id="hint" class="hint">点一下开始聊天，说完停一下就行，不用每句都点</p>
 
-    <button id="talkBtn" class="talk-btn" aria-label="点一下开始说话">
+    <button id="talkBtn" class="talk-btn" aria-label="点一下开始聊天">
       <span class="talk-ring" aria-hidden="true"></span>
       <span class="talk-label" aria-hidden="true">说话</span>
     </button>
@@ -53,6 +54,13 @@
       </div>
     </form>
 
+    <!-- 主界面快捷入口（不再埋进设置） -->
+    <div class="quick-row">
+      <button id="privacyBtn" class="btn btn-ghost">📖 我的记录</button>
+      <button id="replyRecBtn" class="btn btn-ghost">🎙 给家人回句话</button>
+    </div>
+    <p id="replyRecMsg" class="gate-msg" role="status"></p>
+
     <!-- 家人提醒回执 / 留言 -->
     <section id="familyFeed" class="family-feed" aria-live="polite"></section>
 
@@ -62,6 +70,16 @@
   <!-- 设置 -->
   <dialog id="settings" class="settings" aria-labelledby="setTitle">
     <h2 id="setTitle">家人设置</h2>
+    <div class="set-block">
+      <div class="pref-row">
+        <span class="pref-label" id="largeTextLabel">字更大</span>
+        <button id="largeTextBtn" class="pref-toggle" aria-pressed="false" aria-labelledby="largeTextLabel">关</button>
+      </div>
+      <div class="pref-row">
+        <span class="pref-label" id="slowSpeechLabel">说话更慢</span>
+        <button id="slowSpeechBtn" class="pref-toggle" aria-pressed="false" aria-labelledby="slowSpeechLabel">关</button>
+      </div>
+    </div>
     <div class="set-block">
       <button id="rePairBtn" class="btn btn-ghost">重新配对</button>
       <button id="logBtn" class="btn btn-ghost">谁看过我的记录</button>
@@ -77,6 +95,13 @@
       <p id="feelMsg" class="gate-msg" role="status"></p>
     </div>
     <button id="closeSettings" class="btn btn-primary btn-big">关闭</button>
+  </dialog>
+
+  <!-- 我的记录 · 隐私（主界面一键直达） -->
+  <dialog id="privacyDialog" class="settings" aria-labelledby="privacyTitle">
+    <h2 id="privacyTitle">我的记录 · 隐私</h2>
+    <div id="privacyPanel" class="set-panel"></div>
+    <button id="closePrivacy" class="btn btn-primary btn-big">关闭</button>
   </dialog>
 
   <script type="module" src="/elder.js"></script>

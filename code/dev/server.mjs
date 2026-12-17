@@ -57,13 +57,13 @@ const server = http.createServer(async (req, res) => {
     if (!file.startsWith(ROOT)) { res.writeHead(403); return res.end('forbidden'); }
     try {
       const data = await readFile(file);
-      res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream' });
+      res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
       return res.end(data);
     } catch {
       // 多页：/family → family.html
       try {
         const data = await readFile(file + '.html');
-        res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+        res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
         return res.end(data);
       } catch { res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }); return res.end('404'); }
     }

@@ -1,0 +1,12 @@
+# 依赖与本地环境
+node_modules/
+.env
+.env.*
+*.log
+
+# Qoder 本地缓存（不含密钥；平台元数据，无需入库）
+code/.qoder/
+
+# 操作系统杂项
+.DS_Store
+Thumbs.db

@@ -1,0 +1,65 @@
+{
+  "note": "浏览器实测原始记录（独立会话：长辈端 http://127.0.0.1:4173/ ，家属端 http://localhost:4173/family.html ，共用同一 dev server 与同一内存库）。截图工具不可用（NATIVE_BROWSER_VIEWPORT_UNAVAILABLE），几何数据用 evaluate_script + 固定尺寸 iframe 测得。",
+  "elder_playback_real_wav": {
+    "setup": "audio-ui.mjs 生成 2 秒 440Hz 16bit PCM WAV（32044 字节），init=201 PUT=200 complete=200 status=ready",
+    "inbox": [{ "from": "大女儿", "duration": 2, "url": "http://127.0.0.1:4173/dev-storage/file?path=audio%2Fbeceeaed-..." }],
+    "ui_button": { "text": "▶ 听一听", "w": 123, "h": 55, "font": "18px", "top": 574 },
+    "trusted_click_audio_events": ["call_play", "play:0.00:paused=false:err=none", "canplay:0.00", "playing:0.00", "play_resolved", "pause:2.00:paused=true", "ended:2.00:paused=true"],
+    "conclusion": "真实音频可播放，2.00 秒后 ended",
+    "during_playback_ui": { "btnText": "▶ 听一听（不变）", "btnClass": "btn btn-ghost（不变）", "captionHidden": true, "status": "想聊聊天，就点一下（不变）" },
+    "after_playback": { "elder_access_log": [], "play_audio_count": 0, "inbox_still_present": true },
+    "family_overview_keys": ["ok", "status_line", "alerts", "tasks", "brief", "contacts", "simple_mode"],
+    "family_audio_inbox_field": null,
+    "detached_node_incident": "第一次 take_snapshot 后 click 返回 'Node is detached from document'：15 秒心跳 renderFeed 用 replaceChildren 重建了按钮节点"
+  },
+  "elder_pair_gate_errors": {
+    "input_attrs": { "type": "text", "maxlength": 6, "inputmode": "numeric", "pattern": null, "placeholder": "6 位数字" },
+    "joinBtn": { "w": 487, "h": 63, "font": "20px" },
+    "steps": [
+      { "input": "", "msg": "请输入 6 位数字配对码", "cls": "gate-msg err", "gateVisible": true },
+      { "input": "12345", "msg": "请输入 6 位数字配对码", "cls": "gate-msg err", "gateVisible": true },
+      { "input": "abcdef", "msg": "请输入 6 位数字配对码", "cls": "gate-msg err", "gateVisible": true },
+      { "input": "000000", "msg": "配对码不对或已过期，请家人重新生成一个。", "cls": "gate-msg err", "gateVisible": true },
+      { "input": "999999", "msg": "配对码不对或已过期，请家人重新生成一个。", "cls": "gate-msg err", "gateVisible": true },
+      { "input": "已用过的码 372672", "msg": "配对码不对或已过期，请家人重新生成一个。", "cls": "gate-msg err", "gateVisible": true }
+    ]
+  },
+  "elder_settings_dialog": {
+    "text": "家人设置 / 重新配对 / 谁看过我的记录 / 这周感觉怎么样 / 挺好 👍 / 一般 👎 / 关闭",
+    "items": [
+      { "text": "重新配对", "w": 462, "h": 53, "font": "18px" },
+      { "text": "谁看过我的记录", "w": 462, "h": 53, "font": "18px" },
+      { "text": "这周感觉怎么样", "w": 462, "h": 53, "font": "18px" },
+      { "text": "关闭", "w": 462, "h": 63, "font": "20px" }
+    ],
+    "missing": ["字号调节", "语速调节", "隐私/可见性设置", "删除单条记录", "解绑本设备（服务端）"]
+  },
+  "family_logout": {
+    "action": "点击 logoutBtn → clearSession() + location.reload()",
+    "after": { "gateVisible": true, "mainHidden": true, "session": null, "hasRecoveryWord": false, "inputs": ["famName:text", "memName:text"] },
+    "gateText": "声寻 · 家属端 / 先建一个家庭，再把床头设备和您连起来。长辈的原话提醒会发到这里。/ 家庭名称 / 您的称呼 / 创建家庭",
+    "conclusion": "退出后只有『创建家庭』，无任何找回原家庭/数据的入口；数据仍在库但永久不可达"
+  },
+  "family_ui_clicks": {
+    "alert_card_after_poll": "留意已送达 11/16 22:51 “我胸口有点闷” 马上过来 已联系 处理 误报",
+    "ack_coming": "已确认…您已答复：马上过来",
+    "handle": "已处理；同时长辈端 alert_speech=null alert_id=null",
+    "statusLine_after_ack": "今天暂无需要处理的事",
+    "empty_feedback": "谢谢您，收到了。",
+    "export_filename": "voicecare-export-2026-11-16.json",
+    "delete_cancel": "数据保留"
+  },
+  "elder_swallow_repro": {
+    "feed_showed": "大女儿说她马上过来。",
+    "window___spoken": "从未包含该句",
+    "idle_wait_29s": "仍未播报",
+    "cause": "elder.js:117 if (state === 'idle') 守卫；setState('speaking') 后 force 轮询进入非 idle 分支，lastAlertSpeech 已被更新 → 永久吞播"
+  },
+  "layout_iframe_measurements": {
+    "elder_390x844": { "three_cards_docH": 1010, "sos_top": 915, "with_caption_docH": 1360, "sos_top_with_caption": 1265, "sos_visible": false },
+    "family_390x844": { "docH_with_alert": 1261, "docH_empty": 982 },
+    "family_buttons": { "马上过来": 47, "recordBtn": 45, "menuBtn": "48x48" },
+    "family_small_text": { "tag": "13px", "time": "13px", "state": "14px" },
+    "contrast": { "accent_on_bg": 3.42, "on_accent_on_accent": 3.59, "warn_on_surface": 3.22, "required": 4.5 }
+  }
+}

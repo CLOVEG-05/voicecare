@@ -8,6 +8,7 @@
   <link rel="icon" href="/assets/favicon.png" />
   <link rel="stylesheet" href="/styles.css" />
   <link rel="stylesheet" href="/family.css" />
+<link rel="stylesheet" href="/site.design.css">
 </head>
 <body class="family-body">
   <!-- 首次：创建家庭 -->
@@ -21,6 +22,38 @@
       <input id="memName" type="text" maxlength="20" placeholder="例如：大女儿" />
       <button id="createBtn" class="btn btn-primary btn-big">创建家庭</button>
       <p id="createMsg" class="gate-msg" role="status" aria-live="polite"></p>
+      <button id="toJoinBtn" class="btn btn-ghost btn-big">已有邀请码？加入家庭</button>
+      <button id="toRecoverBtn" class="btn btn-ghost btn-big">换手机/清缓存？找回家庭</button>
+    </div>
+  </section>
+
+  <!-- 受邀家人：凭邀请码加入 -->
+  <section id="joinGate" class="gate" hidden aria-labelledby="joinTitle">
+    <div class="gate-card">
+      <h1 id="joinTitle">加入家庭</h1>
+      <p class="gate-sub">填入家人给的 6 位邀请码，加入后您会进入提醒顺序，长辈需要时依次叫到您。</p>
+      <label class="field-label" for="joinCode">邀请码</label>
+      <input id="joinCode" type="text" inputmode="numeric" maxlength="6" placeholder="6 位数字" />
+      <label class="field-label" for="joinName">您的称呼</label>
+      <input id="joinName" type="text" maxlength="20" placeholder="例如：二儿子" />
+      <button id="joinFamilyBtn" class="btn btn-primary btn-big">加入家庭</button>
+      <p id="joinMsg" class="gate-msg" role="status" aria-live="polite"></p>
+      <button id="toCreateBtn" class="btn btn-ghost btn-big">返回创建家庭</button>
+    </div>
+  </section>
+
+  <!-- 找回家庭：凭恢复码 -->
+  <section id="recoverGate" class="gate" hidden aria-labelledby="recoverTitle">
+    <div class="gate-card">
+      <h1 id="recoverTitle">找回家庭</h1>
+      <p class="gate-sub">输入创建家庭时抄下的恢复码，回到原来的家。恢复码是找回家庭的唯一凭证。</p>
+      <label class="field-label" for="recoverCode">恢复码</label>
+      <input id="recoverCode" type="text" maxlength="20" placeholder="例如：A1B2-C3D4-E5F6" autocomplete="off" />
+      <label class="field-label" for="recoverName">您的称呼</label>
+      <input id="recoverName" type="text" maxlength="20" placeholder="例如：大女儿" />
+      <button id="recoverBtn" class="btn btn-primary btn-big">找回家庭</button>
+      <p id="recoverMsg" class="gate-msg" role="status" aria-live="polite"></p>
+      <button id="recoverBackBtn" class="btn btn-ghost btn-big">返回</button>
     </div>
   </section>
 
@@ -32,13 +65,14 @@
       </div>
       <div class="top-actions">
         <button id="simpleBtn" class="btn btn-ghost" aria-pressed="false">极简模式</button>
-        <button id="menuBtn" class="icon-btn" aria-label="更多设置">⚙</button>
+        <button id="menuBtn" class="icon-btn" aria-label="更多设置"><span aria-hidden="true">⚙</span> 设置</button>
       </div>
     </header>
 
     <!-- 提醒 -->
     <section class="panel" aria-labelledby="alertsH">
       <h2 id="alertsH">提醒</h2>
+      <p class="muted delivery-note">提醒只在家人打开本页时显示，没有短信/推送通道；长辈床头设备需保持开机联网，确认才会及时传回。</p>
       <div id="alerts" class="list"></div>
     </section>
 
@@ -52,9 +86,15 @@
     <section class="panel" aria-labelledby="msgH">
       <h2 id="msgH">给长辈留句话</h2>
       <div class="record-row">
-        <button id="recordBtn" class="btn btn-primary">🎙 按住说话</button>
+        <button id="recordBtn" class="btn btn-primary">🎙 点一下开始说话</button>
         <span id="recordMsg" class="muted" role="status"></span>
       </div>
+    </section>
+
+    <!-- 留言记录（P24：双向 + 已听状态） -->
+    <section class="panel" aria-labelledby="audioH">
+      <h2 id="audioH">留言记录</h2>
+      <div id="audioList" class="list"></div>
     </section>
 
     <!-- 简报（极简模式隐藏） -->
@@ -64,12 +104,23 @@
       <div id="briefQuotes" class="quotes"></div>
     </section>
 
+    <!-- 记录管理（家属可删单条） -->
+    <section id="recordsPanel" class="panel" aria-labelledby="recordsH">
+      <h2 id="recordsH">记录管理</h2>
+      <p class="muted">长辈可见的记录在这里，可删除单条；删除后简报与长辈端同步消失。</p>
+      <button id="loadRecordsBtn" class="btn btn-ghost">查看记录</button>
+      <div id="recordsList" class="list"></div>
+    </section>
+
     <!-- 联系人（极简模式隐藏） -->
     <section id="contactsPanel" class="panel" aria-labelledby="contactsH">
       <h2 id="contactsH">提醒顺序</h2>
-      <p class="muted">没确认时，按这个顺序依次叫下一个人。</p>
+      <p class="muted">没确认时，按这个顺序依次叫下一个人。多邀一位家人，长辈就多一重保障。</p>
       <div id="contacts" class="list"></div>
-      <button id="saveOrderBtn" class="btn btn-ghost">保存顺序</button>
+      <div class="contact-actions">
+        <button id="saveOrderBtn" class="btn btn-ghost">保存顺序</button>
+        <button id="inviteBtn" class="btn btn-primary">邀请家人</button>
+      </div>
     </section>
   </main>
 
@@ -77,7 +128,18 @@
   <dialog id="menu" class="settings" aria-labelledby="menuTitle">
     <h2 id="menuTitle">设置</h2>
     <div class="set-block">
+      <div class="pref-row">
+        <span class="pref-label" id="largeTextLabel">字更大</span>
+        <button id="largeTextBtn" class="pref-toggle" aria-pressed="false" aria-labelledby="largeTextLabel">关</button>
+      </div>
+      <div class="pref-row">
+        <span class="pref-label" id="slowSpeechLabel">说话更慢</span>
+        <button id="slowSpeechBtn" class="pref-toggle" aria-pressed="false" aria-labelledby="slowSpeechLabel">关</button>
+      </div>
+    </div>
+    <div class="set-block">
       <button id="pairBtn" class="btn btn-ghost">生成床头配对码</button>
+      <button id="devicesBtn" class="btn btn-ghost">已连接设备</button>
       <button id="exportBtn" class="btn btn-ghost">导出记录</button>
       <button id="feedbackBtn" class="btn btn-ghost">意见反馈</button>
       <button id="logoutBtn" class="btn btn-ghost">退出登录</button>
@@ -89,10 +151,23 @@
   <!-- 配对码 -->
   <dialog id="pairDialog" class="settings" aria-labelledby="pairTitle">
     <h2 id="pairTitle">床头配对码</h2>
-    <p class="muted">在长辈床头设备的「家人设置 → 重新配对」里填入这个码。10 分钟内有效。</p>
+    <p class="muted">在长辈床头设备打开长辈端，填入这个 6 位码即可绑定（已绑定过的设备走「家人设置 → 重新配对」）。10 分钟内有效。</p>
     <p id="pairCode" class="pair-code">——————</p>
     <p id="pairTimer" class="muted"></p>
     <button id="closePair" class="btn btn-primary btn-big">关闭</button>
+  </dialog>
+
+  <!-- 邀请家人 -->
+  <dialog id="inviteDialog" class="settings" aria-labelledby="inviteTitle">
+    <h2 id="inviteTitle">邀请家人</h2>
+    <p class="muted">生成邀请码发给另一位家人。对方在本页「加入家庭」填码即可进提醒顺序。10 分钟内有效。</p>
+    <label class="field-label" for="inviteName">对方称呼（可选）</label>
+    <input id="inviteName" type="text" maxlength="20" placeholder="例如：二儿子" />
+    <button id="inviteGenBtn" class="btn btn-primary btn-big">生成邀请码</button>
+    <p id="inviteCode" class="pair-code">——————</p>
+    <p id="inviteTimer" class="muted"></p>
+    <p id="inviteMsg" class="gate-msg" role="status"></p>
+    <button id="closeInvite" class="btn btn-ghost btn-big">关闭</button>
   </dialog>
 
   <!-- 反馈 -->
@@ -113,6 +188,35 @@
       <button id="delConfirm" class="btn btn-danger">确认清空</button>
       <button id="delCancel" class="btn btn-ghost">取消</button>
     </div>
+  </dialog>
+
+  <!-- 恢复码展示（创建后一次性） -->
+  <dialog id="recoveryShowDialog" class="settings" aria-labelledby="recShowTitle">
+    <h2 id="recShowTitle">请抄下恢复码</h2>
+    <p class="muted">换手机、清缓存或误退出后，凭这个码找回家庭。它只展示这一次，请抄在纸上或存进密码管理器。</p>
+    <p id="recoveryShowCode" class="pair-code">——————</p>
+    <button id="recoveryCopyBtn" class="btn btn-ghost btn-big">复制恢复码</button>
+    <p id="recoveryShowMsg" class="gate-msg" role="status"></p>
+    <button id="recoveryDoneBtn" class="btn btn-primary btn-big">我已抄下，进入家庭</button>
+  </dialog>
+
+  <!-- 退出二次确认 -->
+  <dialog id="logoutDialog" class="settings" aria-labelledby="logoutTitle">
+    <h2 id="logoutTitle">确认退出？</h2>
+    <p class="muted">退出后本机不再收提醒。要回到这个家庭，需要创建时抄下的恢复码；没有恢复码将无法找回。床头设备不受影响。</p>
+    <div class="feel-row">
+      <button id="logoutConfirm" class="btn btn-danger">确认退出</button>
+      <button id="logoutCancel" class="btn btn-ghost">取消</button>
+    </div>
+  </dialog>
+
+  <!-- 已连接设备 -->
+  <dialog id="devicesDialog" class="settings" aria-labelledby="devTitle">
+    <h2 id="devTitle">已连接的床头设备</h2>
+    <p class="muted">设备丢失或更换时，点「撤销」让它立刻断开，旧设备无法再看记录或发提醒。</p>
+    <div id="devicesList" class="list"></div>
+    <p id="devicesMsg" class="gate-msg" role="status"></p>
+    <button id="closeDevices" class="btn btn-primary btn-big">关闭</button>
   </dialog>
 
   <script type="module" src="/family.js"></script>

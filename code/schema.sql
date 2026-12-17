@@ -4,8 +4,10 @@
 CREATE TABLE app.families (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name text NOT NULL,
+  recovery_hash text,                 -- 恢复码 SHA-256（P11 找回家庭），明文不落库
   created_at timestamptz NOT NULL DEFAULT now()
 );
+CREATE INDEX families_recovery_idx ON app.families (recovery_hash);
 
 CREATE TABLE app.members (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -24,6 +26,8 @@ CREATE INDEX members_family_priority_idx ON app.members (family_id, priority);
 CREATE TABLE app.pair_codes (
   code text PRIMARY KEY,
   family_id uuid NOT NULL REFERENCES app.families (id),
+  role text NOT NULL DEFAULT 'elder', -- elder（床头设备）/ family（邀请家人，进升级链）
+  invite_name text,                   -- 邀请家人时的预设称呼
   expires_at timestamptz NOT NULL,
   used boolean NOT NULL DEFAULT false,
   created_at timestamptz NOT NULL DEFAULT now()
@@ -59,7 +63,7 @@ CREATE TABLE app.triage (
   family_id uuid NOT NULL REFERENCES app.families (id),
   level text NOT NULL,                -- L0 / L1 / L2 / L3
   reason text NOT NULL,
-  confidence numeric NOT NULL DEFAULT 0.5,
+  confidence text NOT NULL,           -- 平台受限 DDL 不支持 numeric；Function 插入 String(0–1)
   rule_hit text,
   reply text NOT NULL,
   followup text,
@@ -73,6 +77,7 @@ CREATE INDEX triage_message_idx ON app.triage (message_id);
 CREATE TABLE app.alerts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   family_id uuid NOT NULL REFERENCES app.families (id),
+  elder_member_id uuid,               -- 触发提醒的长辈设备，status 按此隔离（多长辈不串收）
   message_id uuid REFERENCES app.messages (id),
   level text NOT NULL,                -- L2 / L3
   quote text NOT NULL,                -- 老人原话，不改写
@@ -82,6 +87,7 @@ CREATE TABLE app.alerts (
   escalation_step integer NOT NULL DEFAULT 0,
   escalated_to text,
   next_escalation_at timestamptz,
+  elder_acked_key text,               -- 长辈端已播报的状态键，状态变化才重播（不吞播/不重播）
   sent_at timestamptz,
   delivered_at timestamptz,
   viewed_at timestamptz,
@@ -90,13 +96,19 @@ CREATE TABLE app.alerts (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX alerts_family_created_idx ON app.alerts (family_id, created_at);
+CREATE INDEX alerts_elder_idx ON app.alerts (elder_member_id, created_at);
 
 CREATE TABLE app.tasks (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   family_id uuid NOT NULL REFERENCES app.families (id),
+  elder_member_id uuid,               -- 提出需求的长辈设备，回执按此隔离
   type text NOT NULL,
   content text NOT NULL,
-  status text NOT NULL DEFAULT 'open', -- open / done
+  status text NOT NULL DEFAULT 'open', -- open / confirmed / done / cancelled / await_time(提醒待补时间)
+  due_at timestamptz,                  -- 提醒到点时间（type=remind）
+  note text,                           -- 家属处理说明 / 系统提醒留痕
+  confirmed_by uuid,
+  confirmed_at timestamptz,
   done_by uuid,
   done_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now()
@@ -106,9 +118,9 @@ CREATE INDEX tasks_family_created_idx ON app.tasks (family_id, created_at);
 CREATE TABLE app.briefs (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   family_id uuid NOT NULL REFERENCES app.families (id),
-  day date NOT NULL,
+  day text NOT NULL,                  -- YYYY-MM-DD；平台受限 DDL 不支持 date
   summary text NOT NULL,
-  quotes jsonb NOT NULL DEFAULT '[]',
+  quotes jsonb NOT NULL,              -- 平台不支持 jsonb 默认值；Function 供值（本表当前仅读/删）
   count integer NOT NULL DEFAULT 0,
   created_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (family_id, day)
@@ -148,6 +160,7 @@ CREATE TABLE app.audio_files (
   kind text NOT NULL,                 -- message（家属留言）/ reply（长辈回复）
   status text NOT NULL DEFAULT 'pending', -- pending / ready
   duration integer NOT NULL DEFAULT 0,
+  played_at timestamptz,             -- 收听方首次播放时间（P24 已听状态）
   created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX audio_files_family_kind_idx ON app.audio_files (family_id, kind, status);

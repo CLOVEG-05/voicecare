@@ -1,0 +1,107 @@
+[
+  {
+    "id": "S1",
+    "name": "提交后各表真实写入",
+    "expect": "messages/triage/alerts/conversations 均有行",
+    "actual": "{\"families\":1,\"members\":2,\"pair_codes\":1,\"conversations\":1,\"messages\":2,\"triage\":1,\"alerts\":1,\"tasks\":0,\"access_log\":0}",
+    "status": "已通过"
+  },
+  {
+    "id": "S2",
+    "name": "triage 行内容完整",
+    "expect": "level/reason/confidence/reply/visibility/alert_id 齐全",
+    "actual": "level=L3 conf=0.95 rule=breath alert_id=true reason=\"命中红标 breath，强制紧急\"",
+    "status": "已通过"
+  },
+  {
+    "id": "S3",
+    "name": "模型初判是否落库",
+    "expect": "应有模型 reason/confidence 来源",
+    "actual": "confidence=0.95（规则常量0.95），reason=\"命中红标 breath，强制紧急\" → 无模型参与",
+    "status": "未通过"
+  },
+  {
+    "id": "S4",
+    "name": "设备 token 有效期",
+    "expect": "应有过期/轮换机制",
+    "actual": "token_expires_at=null（null=永不过期）",
+    "status": "未通过"
+  },
+  {
+    "id": "S5",
+    "name": "配对码生成方式",
+    "expect": "应加密随机、不可预测",
+    "actual": "样例=111175,157539,657414；源码用 Math.random（routes.mjs:124）非 crypto",
+    "status": "未验证"
+  },
+  {
+    "id": "S6",
+    "name": "升级链 T+60s / T+3min 目标切换",
+    "expect": "step 递增且切换到第二/第三联系人",
+    "actual": "step1=1 to=exhausted | step2=1 to=exhausted（联系人只有1人，直接 exhausted）",
+    "status": "未通过"
+  },
+  {
+    "id": "S7",
+    "name": "耗尽后老人播报",
+    "expect": "应告知联系不上 + 120",
+    "actual": "\"我还没联系上人。你要是难受得厉害，别等，打 120。\"",
+    "status": "已通过"
+  },
+  {
+    "id": "S8",
+    "name": "升级是否有真实投递",
+    "expect": "每次升级应真的通知到下一个人",
+    "actual": "仅改数据库字段 escalated_to；无推送/短信/外呼 → 升级只是记录，不是通知",
+    "status": "未通过"
+  },
+  {
+    "id": "S10",
+    "name": "注销后音频行与对象",
+    "expect": "行与对象都应删除",
+    "actual": "complete=200 注销后 audio_files 行=1 存储对象仍存在=true",
+    "status": "未通过"
+  },
+  {
+    "id": "S11",
+    "name": "注销后 families/members 残留",
+    "expect": "家庭与成员应清理或标记",
+    "actual": "families=1 members状态=revoked,revoked",
+    "status": "未验证"
+  },
+  {
+    "id": "S12",
+    "name": "play_audio 留痕来源",
+    "expect": "老人端播放也应留痕",
+    "actual": "共0条，是否含老人=false",
+    "status": "未通过"
+  },
+  {
+    "id": "S13",
+    "name": "家属联系人数量与升级链可达性",
+    "expect": "应能添加第二联系人，T+60s 真的叫到下一个人",
+    "actual": "contacts=1人（大女儿/family）；T+60s 后 step=1 escalated_to=exhausted",
+    "status": "未通过"
+  },
+  {
+    "id": "S14",
+    "name": "是否存在添加家属成员的接口",
+    "expect": "应有 add-member / invite 类接口",
+    "actual": "路由清单无此接口；/family/join 只创建 role=elder → 第二联系人无法产生",
+    "status": "未通过"
+  },
+  {
+    "id": "S15",
+    "name": "两端反馈真实落库",
+    "expect": "feedback 表有行且 rating 正确",
+    "actual": "行数=2 内容=family:夹具反馈 | elder:1",
+    "status": "已通过"
+  },
+  {
+    "id": "S9",
+    "name": "爆破限流是否全局连坐",
+    "expect": "应限流单个来源，不影响其他家庭",
+    "actual": "第21次错码=429；另一家庭正确码=429 rate_limited",
+    "status": "未通过"
+  }
+]

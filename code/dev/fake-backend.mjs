@@ -85,6 +85,10 @@ export function createFakeStorage(origin) {
       if (!obj) { const e = new Error('not found'); e.code = 'storage_object_not_found'; throw e; }
       return new Response(obj.bytes, { status: 200, headers: { 'content-type': obj.type } });
     },
+    async remove(paths) {
+      for (const p of paths) { objects.delete(p); objects.delete(`__token__${p}`); }
+      return { data: paths, error: null };
+    },
     _put(path, token, bytes, type) {
       if (objects.get(`__token__${path}`) !== token) return false;
       objects.set(path, { bytes, type }); return true;

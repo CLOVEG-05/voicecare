@@ -1,23 +1,24 @@
-/* 声寻 VoiceCare — 设计变量（Nudge 可调） */
+/* 声寻 VoiceCare — 设计变量（Nudge 可调）。配色经 WCAG 对比度核算，正文/按钮均 ≥4.5:1（P18）。 */
 :root {
   --site-bg: #FBF4E8;
   --site-fg: #3D2E22;
-  --site-accent: #D96C3F;
+  --site-accent: #B5471F;      /* on-accent/accent 5.16，accent/bg 4.94 */
   --site-on-accent: #FFF9F0;
   --site-surface: #FFFDF8;
-  --site-muted: #8A776A;
+  --site-muted: #6B5A4E;       /* muted/bg 6.01 */
   --site-border: #EADFCB;
   --site-font: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
   --site-radius: 24px;
   --site-space: 1;
-  --site-type: 1;
+  --site-type: 1;              /* P19：字号开关真正写入此变量 */
   --site-motion: 1;
 
-  --danger: #D64541;
-  --ok: #4C8C5C;
-  --warn: #C98A2D;
+  --danger: #C62828;           /* white/danger 5.62 */
+  --ok: #2E7D32;               /* white/ok 5.13 */
+  --warn: #8A5A00;             /* warn/surface 5.83 */
   --sp: calc(24px * var(--site-space, 1));
   --motion: calc(180ms * var(--site-motion, 1));
+  --tap: calc(60px * var(--site-type, 1));   /* 适老最小点击区 60px */
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -25,7 +26,7 @@
 /* hidden 必须压过组件的 display 声明，否则隐藏门/主界面会同时显示。 */
 [hidden] { display: none !important; }
 
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; font-size: 100%; }
 
 body {
   font-family: var(--site-font);
@@ -36,6 +37,8 @@ body {
 }
 
 button { font-family: inherit; cursor: pointer; }
+/* 适老底线：所有可点按钮最小点击区 60px（P18）。 */
+button, .btn, a.sos { min-height: var(--tap); }
 
 a { color: var(--site-accent); }
 

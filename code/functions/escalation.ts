@@ -53,7 +53,8 @@ export async function advanceEscalations(
   return changed;
 }
 
-// 老人端播报话术：严格按六状态，不抢跑。
+// 老人端播报话术：严格按六状态，不抢跑、不撒谎。
+// 无真实投递回执时最多到 sent；delivered 仅在确有回执时出现，话术也不宣称"手机收到了"。
 export function elderAlertSpeech(a: AlertRow, firstContactName: string): string | null {
   const who = firstContactName || '家人';
   if (a.handled_at) return `${who}说已经安排好了。`;
@@ -62,7 +63,7 @@ export function elderAlertSpeech(a: AlertRow, firstContactName: string): string 
   }
   if (a.escalated_to === 'exhausted') return '我还没联系上人。你要是难受得厉害，别等，打 120。';
   if (a.status === 'viewed') return `${who}看到了。`;
-  if (a.status === 'delivered') return `${who}的手机收到了。`;
+  if (a.status === 'delivered') return `我已经叫${who}了。`;
   if (a.status === 'sent' || a.status === 'generated') {
     return a.escalation_step > 0 ? `${who}还没看到，我再叫一个人。` : `我正在叫${who}。`;
   }

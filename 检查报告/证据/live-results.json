@@ -1,0 +1,303 @@
+[
+  {
+    "id": "F1-1",
+    "name": "创建家庭A/B",
+    "expect": "201 + token + family_id",
+    "actual": "201/201 token=true",
+    "status": "已通过"
+  },
+  {
+    "id": "F1-2",
+    "name": "生成配对码→老人绑定",
+    "expect": "201 且 family_id 与家属一致",
+    "actual": "code=528327 join=201 同家庭=true",
+    "status": "已通过"
+  },
+  {
+    "id": "F6-1",
+    "name": "错误配对码",
+    "expect": "400 invalid_code + 前端有提示",
+    "actual": "400 invalid_code",
+    "status": "已通过"
+  },
+  {
+    "id": "F6-2",
+    "name": "配对码重复使用",
+    "expect": "400（已用不可再绑）",
+    "actual": "400 invalid_code",
+    "status": "已通过"
+  },
+  {
+    "id": "F6-3",
+    "name": "配对码格式错误",
+    "expect": "400",
+    "actual": "400",
+    "status": "已通过"
+  },
+  {
+    "id": "F6-4",
+    "name": "配对码过期（10分钟）",
+    "expect": "400 invalid_code",
+    "actual": "需等待10分钟，本轮未实测",
+    "status": "未验证"
+  },
+  {
+    "id": "F6-5",
+    "name": "未登录访问家属总览",
+    "expect": "401",
+    "actual": "401",
+    "status": "已通过"
+  },
+  {
+    "id": "F6-6",
+    "name": "老人token访问家属总览",
+    "expect": "403",
+    "actual": "403",
+    "status": "已通过"
+  },
+  {
+    "id": "F6-7",
+    "name": "家属token访问老人接口",
+    "expect": "403",
+    "actual": "403",
+    "status": "已通过"
+  },
+  {
+    "id": "F6-8",
+    "name": "伪造token",
+    "expect": "401",
+    "actual": "401",
+    "status": "已通过"
+  },
+  {
+    "id": "F2-1",
+    "name": "老人说\"我想喝口水\"",
+    "expect": "L1 + 生成待办 + 家属可见",
+    "actual": "level=L1 待办命中=true 回复=\"好，我记下了。要现在叫家人吗？\"",
+    "status": "已通过"
+  },
+  {
+    "id": "F2-2",
+    "name": "家庭B看不到A的待办",
+    "expect": "B 的 tasks 为空",
+    "actual": "B.tasks=0 B.alerts=0",
+    "status": "已通过"
+  },
+  {
+    "id": "F3-1",
+    "name": "胸口闷 → 谨慎追问 + 提醒",
+    "expect": "L2 + followup + alert_id + 原话保留",
+    "actual": "level=L2 followup=\"多久了？是闷得慌，还是疼？\" alert=true",
+    "status": "已通过"
+  },
+  {
+    "id": "F3-2",
+    "name": "红标 → L3 + 先提示120",
+    "expect": "L3 + 话术含120 + 不抢跑",
+    "actual": "level=L3 含120=true 播报=\"我正在叫大女儿。\"",
+    "status": "已通过"
+  },
+  {
+    "id": "F3-3",
+    "name": "家属端看到L3原话",
+    "expect": "quote=原话 且 level=L3",
+    "actual": "quote=\"我喘不上气\" lvl=L3 status=delivered",
+    "status": "已通过"
+  },
+  {
+    "id": "F6-9",
+    "name": "家庭B确认A的提醒",
+    "expect": "404/403 不可跨家庭操作",
+    "actual": "404",
+    "status": "已通过"
+  },
+  {
+    "id": "F6-10",
+    "name": "家庭B导出是否含A数据",
+    "expect": "只含B自己的数据",
+    "actual": "B导出messages=0",
+    "status": "已通过"
+  },
+  {
+    "id": "F4-1",
+    "name": "六状态可区分",
+    "expect": "sent/delivered/viewed/confirmed/handled 各自不同播报",
+    "actual": "初始=\"大女儿的手机收到了。\" 查看后=\"大女儿看到了。\" 确认后=\"大女儿说她马上过来。\" 处理后=\"大女儿的手机收到了。\"",
+    "status": "已通过"
+  },
+  {
+    "id": "F4-2",
+    "name": "确认后家属端状态",
+    "expect": "status=confirmed 且 ack_action=coming",
+    "actual": "handled coming handled_at=true",
+    "status": "已通过"
+  },
+  {
+    "id": "F4-3",
+    "name": "确认≠已处理",
+    "expect": "confirmed 与 handled 是两个字段/两次操作",
+    "actual": "ack=200 handle=200 最终status=handled",
+    "status": "已通过"
+  },
+  {
+    "id": "F4-4",
+    "name": "确认→老人听到 ≤5秒",
+    "expect": "Must 要求 ≤5 秒",
+    "actual": "接口即时可见；前端长辈端 15 秒心跳 + 非idle吞播 → 结构上不达标（见 02 文件）",
+    "status": "未通过"
+  },
+  {
+    "id": "F6-11",
+    "name": "重复提交同一 client_msg_id",
+    "expect": "duplicate=true 且只生成1条提醒",
+    "actual": "duplicate=true 提醒条数=1",
+    "status": "已通过"
+  },
+  {
+    "id": "F6-12",
+    "name": "连点5次并发提交",
+    "expect": "只生成1条提醒（幂等）",
+    "actual": "5次状态=200,200,200,200,200 提醒条数=1",
+    "status": "已通过"
+  },
+  {
+    "id": "F6-13",
+    "name": "空文本/缺幂等键/超长文本",
+    "expect": "400 / 400 / 截断到500",
+    "actual": "空=400 缺键=400 超长=200",
+    "status": "已通过"
+  },
+  {
+    "id": "F6-14",
+    "name": "超长文本落库长度",
+    "expect": "≤500 字符",
+    "actual": "实际长度=500",
+    "status": "已通过"
+  },
+  {
+    "id": "F6-15",
+    "name": "非法JSON/超大包/缺Content-Type",
+    "expect": "400 / 413 / 400",
+    "actual": "非法=400 超大=413 缺CT=400",
+    "status": "已通过"
+  },
+  {
+    "id": "F5-1",
+    "name": "家属录音 init→上传→complete",
+    "expect": "201 / 200 / ready",
+    "actual": "init=201 put=200 complete=200 status=ready",
+    "status": "已通过"
+  },
+  {
+    "id": "F5-2",
+    "name": "老人端收到留言并可播放",
+    "expect": "inbox 含该条 + 音频字节与上传一致",
+    "actual": "inbox=1 from=大女儿 字节一致=true",
+    "status": "已通过"
+  },
+  {
+    "id": "F5-3",
+    "name": "刷新后再次播放（真保存）",
+    "expect": "重新取 status 后仍可下载同样字节",
+    "actual": "第二次下载=200 长度=44",
+    "status": "已通过"
+  },
+  {
+    "id": "F5-4",
+    "name": "download 端点签名URL",
+    "expect": "200 + url",
+    "actual": "200 url=true",
+    "status": "已通过"
+  },
+  {
+    "id": "F6-16",
+    "name": "家庭B下载A的音频",
+    "expect": "404",
+    "actual": "404",
+    "status": "已通过"
+  },
+  {
+    "id": "F6-17",
+    "name": "音频时长0/31、未上传就complete",
+    "expect": "400 / 400 / 409",
+    "actual": "400/400/409",
+    "status": "已通过"
+  },
+  {
+    "id": "F6-18",
+    "name": "上传非音频类型",
+    "expect": "422 invalid_upload",
+    "actual": "422 invalid_upload",
+    "status": "已通过"
+  },
+  {
+    "id": "F5-5",
+    "name": "长辈回语音（后端支持）",
+    "expect": "201；但前端是否有入口",
+    "actual": "后端=201；elder.js 无 MediaRecorder/录音调用，family overview 无音频收件箱 → 前端缺失",
+    "status": "未验证"
+  },
+  {
+    "id": "F6-19",
+    "name": "访问留痕覆盖（家属侧）",
+    "expect": "含 view_overview/view_alert/ack_alert/play_audio",
+    "actual": "实际=play_audio,export,view_overview,ack_alert,view_alert",
+    "status": "已通过"
+  },
+  {
+    "id": "F6-19b",
+    "name": "老人播放留言是否留痕",
+    "expect": "老人听留言应记 play_audio",
+    "actual": "老人侧 play_audio 条数=0（前端用 status 预签名URL直连，绕过 download 端点）",
+    "status": "未通过"
+  },
+  {
+    "id": "F6-20",
+    "name": "可见性修改/删除单条（后端）",
+    "expect": "200；前端是否有入口",
+    "actual": "visibility=200 forget=200；前端 grep 无调用 → UI 无入口",
+    "status": "未验证"
+  },
+  {
+    "id": "F6-21",
+    "name": "解绑后老人token失效",
+    "expect": "200 解绑 + 之后 403",
+    "actual": "unbind=200 之后=403",
+    "status": "已通过"
+  },
+  {
+    "id": "F6-22",
+    "name": "解绑后重新配对",
+    "expect": "可重新绑定并恢复",
+    "actual": "join=201",
+    "status": "已通过"
+  },
+  {
+    "id": "F6-23",
+    "name": "注销清空数据",
+    "expect": "业务数据清空",
+    "actual": "del=200 之后messages=0 alerts=0",
+    "status": "已通过"
+  },
+  {
+    "id": "F6-24",
+    "name": "注销后音频对象是否清除",
+    "expect": "存储对象应一并删除",
+    "actual": "注销后原音频URL仍可下载=200",
+    "status": "未通过"
+  },
+  {
+    "id": "F6-25",
+    "name": "新家庭空数据总览",
+    "expect": "200 + 空数组 + 简报有兜底文案",
+    "actual": "200 alerts=0 brief=\"今天还没有需要关注的记录。\"",
+    "status": "已通过"
+  },
+  {
+    "id": "F6-26",
+    "name": "家庭名为空白",
+    "expect": "400",
+    "actual": "400",
+    "status": "已通过"
+  }
+]
